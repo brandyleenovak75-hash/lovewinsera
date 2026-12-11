@@ -1,0 +1,20 @@
+(()=>{"use strict";
+const newWindow=document.body.classList.contains("embed");
+const source={blog:"/blog/",shop:"/storefront/"};
+const url=(value,base)=>{try{if(!value)return null;const u=new URL(value,base);return ["http:","https:"].includes(u.protocol)?u.href:null}catch{return null}};
+const node=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt)el.textContent=txt;return el};
+const card=({title,image,alt,href,description,cta,date})=>{const a=node("a","card");a.href=href;if(newWindow){a.target="_blank";a.rel="noopener noreferrer"}if(image){const img=node("img");img.src=image;img.alt=alt||"";img.loading="lazy";a.append(img)}const body=node("div","body");if(date)body.append(node("p","eyebrow",date));body.append(node("h3","",title));if(description)body.append(node("p","",description));body.append(node("span","cta",cta));a.append(body);return a};
+const getDoc=async(path)=>{const r=await fetch(path,{cache:"no-cache"});if(!r.ok)throw Error("Source unavailable");return {doc:new DOMParser().parseFromString(await r.text(),"text/html"),base:r.url}};
+const blogCards=({doc,base})=>[...doc.querySelectorAll("#index .grid article.card")].map(el=>{const a=el.querySelector("a[href]"),img=el.querySelector("img"),title=el.querySelector("h2")?.textContent.trim();return {title,href:url(a?.getAttribute("href"),base),image:img?url(img.getAttribute("src"),base):null,alt:img?.alt,cta:"Read article →",date:el.querySelector("time")?.textContent.trim()}}).filter(x=>x.title&&x.href);
+const shopCards=({doc,base})=>{
+const offers=[...doc.querySelectorAll("#merch article.card,#moves article.feature,#digital article.feature")].map(el=>{const img=el.querySelector("img"),a=el.querySelector("a[href]"),title=el.querySelector("h3")?.textContent.trim();const department=el.closest(".department-view")?.id;return {title,image:img?url(img.getAttribute("src"),base):null,alt:img?.alt,href:a?url("#"+department,base):null,description:[...el.querySelectorAll("p")].map(p=>p.textContent.trim()).join(" · "),published:el.getAttribute("data-published")||"",cta:"Explore offer →"}});
+ // Jewelry is a static JSON array in the existing shop; never execute source scripts.
+ const script=[...doc.scripts].find(s=>s.textContent.includes("const products="));let products=[];try{products=JSON.parse(script?.textContent.match(/const products\s*=\s*(\[[\s\S]*?\]);/)?.[1]||"[]")}catch{}
+ for(const p of products){if(p.sold||!p.name)continue;offers.push({title:"Piece "+String(p.id).padStart(2,"0")+" · "+p.name,image:url(p.image,base),href:url("#products",base),description:"One of a kind · New & reclaimed elements",published:p.published||"",cta:"Explore jewelry →"})}
+ const available=offers.filter(o=>o.title&&o.href);
+ available.sort((a,b)=>(Date.parse(b.published)||0)-(Date.parse(a.published)||0));
+ const departments=[...doc.querySelectorAll("#departments .department-card")].map(el=>{const img=el.querySelector("img");return {title:el.querySelector("h2")?.textContent.trim(),image:img?url(img.getAttribute("src"),base):null,href:url(el.getAttribute("href"),base),description:el.querySelector("p")?.textContent.trim(),cta:"Explore department →"}}).filter(x=>x.title&&x.href);
+ return {available,departments}};
+async function render(panel){const kind=panel.dataset.feed;const grid=panel.querySelector(".cards");const count=Number(panel.dataset.count)||1;const status=panel.querySelector(".status");try{let data=await getDoc(source[kind]);let entries=kind==="blog"?blogCards(data):shopCards(data).available;if(!entries.length)throw Error("No listings");grid.replaceChildren(...entries.slice(0,count).map(card));status.hidden=true;const dept=panel.querySelector(".department-grid");if(dept&&kind==="shop")dept.replaceChildren(...shopCards(data).departments.map(card))}catch(e){status.textContent="Preview unavailable right now. Use the link below to view the full page."}}
+document.querySelectorAll("[data-feed]").forEach(render);
+})();
