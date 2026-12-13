@@ -22,7 +22,7 @@ const swanCheckoutMode="test";
 const swanOffers=[
  {key:"010",items:[10],name:"Fairy Wing Fucks",price:50,description:"Iridescent fairy wings, turquoise accents and absolutely no obligation to be agreeable. A little magic. A lot of attitude.",link:""},
  {key:"003",items:[3],name:"Evil Eye & Arrows",price:45,description:"Silver-tone wings, blue evil-eye beads and directional arrows. Keep the haters on read only.",link:""},
- {key:"defiant-duo",items:[10,3],name:"The Defiant Duo",price:70,regularPrice:95,description:"Protect your peace. Accessorize your indifference. Both handcrafted pairs — save $25 compared with purchasing separately. Includes an artist-selected surprise gift (sticker, pen, hand-painted card or another appropriate item).",link:""}
+ {key:"defiant-duo",items:[10,3],name:"The Defiant Duo",price:69,regularPrice:95,description:"Protect your peace. Accessorize your indifference. Both handcrafted pairs — save $26 compared with purchasing separately. Includes an artist-selected surprise gift (sticker, pen, hand-painted card or another appropriate item).",link:""}
 ];
 const attribution=(link,key)=>{
  const destination=new URL(link);
@@ -48,7 +48,7 @@ for(const offer of swanOffers){
  const canLive=swanReleaseApproved && swanCheckoutMode==="live" && /^https:\/\/buy\.stripe\.com\/(?!test_)[A-Za-z0-9]+(?:\?.*)?$/.test(offer.link);
  const price="$"+offer.price;
  const cta=canTest||canLive?`<a class="button" href="${attribution(offer.link,offer.key)}" rel="noopener" target="_blank">${canTest?"Test Buy Now":"Buy Now"} · ${price}</a>`:`<button type="button" class="swan-preview" disabled>Buy Now · ${price} — awaiting launch</button>`;
- card.innerHTML=`<div class="${parts.length>1?"swan-pair":""}">${photo}</div><div class="content"><div class="meta"><span>${offer.items.map(id=>"PIECE "+String(id).padStart(3,"0")).join(" + ")}</span><span class="swan-label">${parts.length>1?"$25 savings":"Handcrafted"}</span></div><h3>${offer.name}</h3><div class="swan-price">${offer.regularPrice?"<del>$"+offer.regularPrice+"</del>":""}${price}</div><p>${offer.description}</p><p class="swan-note">Standard domestic U.S. shipping included. Applicable sales tax calculated at checkout. Individually handcrafted pieces may vary slightly from the original photographs.</p><p class="swan-note">Optional checkout note: “Is there a story behind your purchase? I'd love to hear it.”</p>${cta}</div>`;
+ card.innerHTML=`<div class="${parts.length>1?"swan-pair":""}">${photo}</div><div class="content"><div class="meta"><span>${offer.items.map(id=>"PIECE "+String(id).padStart(3,"0")).join(" + ")}</span><span class="swan-label">${parts.length>1?"$26 savings":"Handcrafted"}</span></div><h3>${offer.name}</h3><div class="swan-price">${offer.regularPrice?"<del>$"+offer.regularPrice+"</del>":""}${price}</div><p>${offer.description}</p><p class="swan-note">Standard domestic U.S. shipping included. Applicable sales tax calculated at checkout. Individually handcrafted pieces may vary slightly from the original photographs.</p><p class="swan-note">Optional checkout note: “Is there a story behind your purchase? I'd love to hear it.”</p>${cta}</div>`;
  swanGrid.append(card);
 }
 
