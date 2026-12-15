@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /i-said-no/download/
+Sitemap: https://lovewinsera.com/sitemap.xml
